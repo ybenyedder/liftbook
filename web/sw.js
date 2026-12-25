@@ -1,7 +1,7 @@
 // Service worker minimal : cache-first sur le shell statique, réseau pour l'API.
 // ⚠️ CACHE doit être bumpé À CHAQUE release : les clients servent sinon l'ancien code
 // à vie (le no-store HTTP ne s'applique pas au Cache Storage).
-const CACHE = 'liftbook-v1.58';
+const CACHE = 'liftbook-v1.59';
 const CACHE_3D = 'liftbook-3d-v1';
 const SHELL = [
   'index.html', 'styles.css', 'manifest.webmanifest',
