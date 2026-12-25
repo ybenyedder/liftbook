@@ -3,13 +3,14 @@
 // Fonctions Kotlin portées : ExercisesScreen, ExerciseDetailScreen, ExerciseRow,
 // CreateExerciseDialog, ListPickDialog, AnimatedDemo, PlateCalcSheet, PlateBarCanvas,
 // plateColor. Les libellés/sizes/ordres reprennent le Kotlin à la lettre (FR via L10n.s).
-import { h, icon, toast, dialog, listDialog, sheet, ctxMenu, confirmDialog, primaryButton, emptyState, lineChart, figureSvg, sub } from '../ui.js';
+import { h, icon, toast, dialog, listDialog, sheet, ctxMenu, confirmDialog, primaryButton, emptyState, lineChart, sub } from '../ui.js';
 import { store } from '../store.js';
 import * as S from '../store.js';
 import * as nav from '../router.js';
 import * as Calc from '../calc.js';
 import { EXERCISES, MUSCLES } from '../data.js';
 import { L10n, exName, muscleName, equipName, cuesFor, stepsFor, equipHintFor, matches } from '../search.js';
+import { exercise3DCard } from '../player3d/card3d.js';
 
 nav.registerScreen('exercises', { render: renderExercises });
 nav.registerScreen('exerciseDetail', { render: renderExerciseDetail });
@@ -315,9 +316,10 @@ function renderExerciseDetail(el, { name }) {
       scroller.append(h('div', { style: { height: '20px' } }));
     }
 
-    /* ---- Résumé : chips de période + carte Records + 2 graphiques ---- */
+    /* ---- Résumé : démo 3D + chips de période + carte Records + 2 graphiques ---- */
     function summaryTab() {
       const wrap = h('div');
+      wrap.append(exercise3DCard(name, (def && def.muscle) || 'Chest', { showMistakes: false }));
       const cutoff = period === 0 ? Date.now() - 91 * 86400000
         : period === 1 ? Date.now() - 182 * 86400000
           : period === 2 ? Date.now() - 365 * 86400000 : 0;
@@ -438,24 +440,13 @@ function renderExerciseDetail(el, { name }) {
       return wrap;
     }
 
-    /* ---- Instructions : démo pulsante + cartes équipement/muscle/étapes/conseils ---- */
+    /* ---- Instructions : démo 3D interactive (+ erreurs) + cartes équipement/muscle/étapes/conseils ---- */
     function instructionsTab() {
       const muscle = (def && def.muscle) || 'Chest';
       const equip = def ? def.equip : '';
       const wrap = h('div');
 
-      // AnimatedDemo : silhouette pulsante (CSS scale 1↔1.06 infinite) + play/pause
-      let playing = true;
-      const pulse = h('div', { class: 'pulse' }, figureSvg(muscle, 140, { variant: 'dark' }));
-      const playBtn = h('button', {
-        class: 'demo-play',
-        onclick: () => {
-          playing = !playing;
-          pulse.classList.toggle('paused', !playing);
-          playBtn.replaceChildren(icon(playing ? 'pause' : 'play_arrow', { size: 19 }));
-        },
-      }, icon('pause', { size: 19 }));
-      wrap.append(h('div', { class: 'card' }, h('div', { class: 'demo-box' }, pulse, playBtn)));
+      wrap.append(exercise3DCard(name, muscle, { showMistakes: true }));
 
       const hint = equipHintFor(equip);
       wrap.append(h('div', { class: 'card' },

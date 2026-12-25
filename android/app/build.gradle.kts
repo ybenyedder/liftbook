@@ -21,8 +21,8 @@ android {
         applicationId = "com.hevyclone.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 53
-        versionName = "1.53"
+        versionCode = 56
+        versionName = "1.56"
     }
 
     signingConfigs {

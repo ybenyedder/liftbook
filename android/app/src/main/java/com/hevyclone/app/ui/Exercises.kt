@@ -265,6 +265,7 @@ fun ExerciseDetailScreen(name: String) {
         LazyColumn(Modifier.fillMaxSize()) {
             when (tab) {
                 0 -> {
+                    item { Exercise3DCard(name, def?.muscle ?: "Chest", showMistakes = false) }
                     item {
                         Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             listOf(
@@ -432,7 +433,7 @@ fun ExerciseDetailScreen(name: String) {
                     }
                 }
                 else -> {
-                    item { AnimatedDemo(def?.muscle ?: "Chest") }
+                    item { Exercise3DCard(name, def?.muscle ?: "Chest", showMistakes = true) }
                     item {
                         AppCard {
                             Column(Modifier.padding(14.dp)) {
@@ -560,7 +561,7 @@ fun ExerciseDetailScreen(name: String) {
 
 /** Animated instruction demo: pulsing target muscle on the pictogram (play/pause). */
 @Composable
-private fun AnimatedDemo(muscle: String) {
+internal fun AnimatedDemo(muscle: String) {
     var playing by remember { mutableStateOf(true) }
     val ctx = LocalContext.current
     val avd = remember(muscle) {
