@@ -1,4 +1,7 @@
 // Mapping Liftbook exercise name -> TalktoFit 3D exercise ID.
+import { EXERCISES } from '../data.js';
+import { matches } from '../search.js';
+
 export const TTF3D_BASE_URL = 'https://cihataykas.github.io/talktofit-3d-exercises';
 export const TTF3D_FALLBACK_URL = 'https://cdn.jsdelivr.net/gh/cihataykas/talktofit-3d-exercises@v2.0.0/data';
 
@@ -518,13 +521,89 @@ export const EXERCISE_3D_MAP = {
   "Zottman Curl": "zottman-curl"
 };
 
+const FR_ALIASES = [
+  [/pupitre|larry\s*scott|preacher/, 'ez-bar-preacher-curl'],
+  [/extension\s*nuque|nuque.*poulie|poulie.*nuque|overhead.*tricep|tricep.*overhead/, 'cable-overhead-straight-bar-extensions'],
+  [/barre\s*au\s*front|skull\s*crusher/, 'barbell-skullcrusher'],
+  [/curl\s*marteau|hammer\s*curl/, 'dumbbell-hammer-curl'],
+  [/curl\s*inclin/, 'incline-dumbbell-curl'],
+  [/curl\s*concentr/, 'dumbbell-concentration-curl'],
+  [/curl\s*poulie/, 'cable-bar-curl'],
+  [/curl\s*halt/, 'dumbbell-bicep-curl'],
+  [/curl\s*barre|curl\s*ez/, 'barbell-curl'],
+  [/\bcurl\b/, 'dumbbell-bicep-curl'],
+  [/developpe\s*couche\s*inclin|dc\s*inclin/, 'barbell-incline-bench-press'],
+  [/developpe\s*couche\s*halt/, 'dumbbell-bench-press'],
+  [/developpe\s*couche|\bdc\b/, 'barbell-bench-press'],
+  [/developpe\s*militaire|overhead\s*press/, 'barbell-overhead-press'],
+  [/developpe\s*epaul/, 'dumbbell-overhead-press'],
+  [/ecarte\s*poulie|vis\s*a\s*vis|crossover/, 'cable-pec-fly'],
+  [/ecarte\s*halt|pec\s*deck|butterfly/, 'dumbbell-fly'],
+  [/tirage\s*poitrine|tirage\s*vertical|poulie\s*haute/, 'lat-pulldown'],
+  [/tirage\s*horizontal|rowing\s*poulie/, 'wide-grip-seated-cable-row'],
+  [/rowing\s*halt/, 'dumbbell-row'],
+  [/rowing\s*barre|rowing\s*buste/, 'barbell-bent-over-row'],
+  [/souleve\s*de\s*terre\s*roumain|rdl/, 'barbell-romanian-deadlift'],
+  [/souleve\s*de\s*terre|\bsdt\b/, 'barbell-deadlift'],
+  [/elevation\s*laterale/, 'dumbbell-lateral-raise'],
+  [/oiseau|rear\s*delt/, 'dumbbell-rear-delt-fly'],
+  [/face\s*pull/, 'cable-face-pull'],
+  [/extension\s*triceps|pushdown|poulie\s*triceps/, 'cable-bar-pushdown'],
+  [/\bdips?\b/, 'parallel-bar-dips'],
+  [/tractions?|pull\s*up/, 'pull-ups'],
+  [/pompes?|push\s*up/, 'push-up'],
+  [/squat\s*bulgare/, 'dumbbell-bulgarian-split-squat'],
+  [/goblet\s*squat/, 'goblet-squat'],
+  [/hack\s*squat/, 'hack-squat'],
+  [/\bsquat\b/, 'barbell-squat'],
+  [/presse\s*a\s*cuisses|leg\s*press/, 'leg-press'],
+  [/leg\s*extension/, 'leg-extension'],
+  [/leg\s*curl/, 'lying-leg-curl'],
+  [/hip\s*thrust/, 'barbell-hip-thrust'],
+  [/fentes?|lunge/, 'dumbbell-lunge'],
+  [/mollets?|calf/, 'standing-calf-raise'],
+  [/gainage|planche|plank/, 'front-plank-on-elbows'],
+  [/crunch/, 'crunches'],
+];
+
+const resolvedCache = new Map();
+
+function stripAccents(s) {
+  return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
 export function idFor3D(exerciseName) {
   if (!exerciseName) return null;
   if (EXERCISE_3D_MAP[exerciseName]) return EXERCISE_3D_MAP[exerciseName];
+  if (resolvedCache.has(exerciseName)) return resolvedCache.get(exerciseName);
+
   const lower = exerciseName.toLowerCase();
   const slug = lower.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   for (const [k, v] of Object.entries(EXERCISE_3D_MAP)) {
-    if (k.toLowerCase() === lower || v === slug) return v;
+    if (k.toLowerCase() === lower || v === slug) {
+      resolvedCache.set(exerciseName, v);
+      return v;
+    }
   }
+
+  // Alias français explicites (prioritaires sur le matching flou)
+  const norm = stripAccents(exerciseName);
+  for (const [rx, id] of FR_ALIASES) {
+    if (rx.test(norm)) {
+      resolvedCache.set(exerciseName, id);
+      return id;
+    }
+  }
+
+  // Fallback via le moteur de recherche FR/EN de Liftbook
+  for (const def of EXERCISES) {
+    if (EXERCISE_3D_MAP[def.name] && matches(exerciseName, def.name)) {
+      const id = EXERCISE_3D_MAP[def.name];
+      resolvedCache.set(exerciseName, id);
+      return id;
+    }
+  }
+
+  resolvedCache.set(exerciseName, null);
   return null;
 }

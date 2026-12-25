@@ -347,7 +347,7 @@ function exCard(ex, ei) {
   // titre : cercle + nom bleu + ⋮ (toute la ligne → détail exercice)
   const head = h('div', { class: 'exsection-head', onclick: () => nav.nav.push('exerciseDetail', { name: ex.name }) },
     ex.superset ? h('div', { class: 'ssbar' }) : null,
-    exCircle(ex.muscle || 'Chest', 46),
+    exCircle(ex.muscle || 'Chest', 46, ex.name),
     h('div', { class: 'exname' }, exName(ex.name)),
     h('button', {
       class: 'iconbtn', style: { width: '30px', height: '30px', flex: '0 0 auto' },
@@ -631,7 +631,7 @@ function paintPrBadge() {
   prHostEl.replaceChildren();
   if (!b) return;
   prHostEl.append(h('div', { class: 'prpill' },
-    exCircle(b.muscle || 'Chest', 40),
+    exCircle(b.muscle || 'Chest', 40, b.ex),
     h('div', { class: 'prpill-info' },
       h('div', { class: 'prpill-nm' }, exName(b.ex)),
       h('div', { class: 'prpill-k' }, `${b.kind} - ${b.value}`)),
@@ -841,7 +841,7 @@ function openPicker(mode, targetEx = null) {
               paintList();
             },
           },
-          exCircle(e.muscle || 'Chest', 46),
+          exCircle(e.muscle || 'Chest', 46, e.name),
           h('div', { class: 'pinfo' },
             h('div', { class: 'pnm' }, exName(e.name)),
             h('div', { class: 'psub' }, `${muscleName(e.muscle)} · ${equipName(e.equip)}`)),

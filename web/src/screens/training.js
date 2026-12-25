@@ -350,7 +350,7 @@ function renderRoutineDetail(el, { id }) {
     const m = Math.floor(effective / 60), sec = effective % 60;
     list.append(h('div', { class: 'exb' },
       h('div', { style: { display: 'flex', alignItems: 'center', padding: '0 16px', gap: '14px' } },
-        h('div', { style: { width: '42px', height: '42px', borderRadius: '50%', background: 'var(--card2)', display: 'flex', alignItems: 'center', justifyContent: 'center' } }, exCircle(ex.muscle || 'Chest', 34)),
+        h('div', { style: { width: '42px', height: '42px', borderRadius: '50%', background: 'var(--card2)', display: 'flex', alignItems: 'center', justifyContent: 'center' } }, exCircle(ex.muscle || 'Chest', 34, ex.name)),
         h('div', { class: 'nm', onclick: () => nav.nav.push('exerciseDetail', { name: ex.name }) }, exName(ex.name))),
       h('div', { class: 'restl' }, icon('timer', { size: 17 }),
         L10n.s('Rest Timer: %1$s', 'Minuteur de Repos: %1$s')

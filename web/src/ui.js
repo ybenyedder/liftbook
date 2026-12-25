@@ -1,5 +1,6 @@
 // Composants partagés du port web — port direct de ui/Comps.kt + dialogues/sheets/menus.
 import { FIGURES } from './figures.js';
+import { attachThumb3D } from './player3d/thumb3d.js';
 import { on, off } from './store.js';
 import { L10n } from './search.js';
 
@@ -251,11 +252,12 @@ export function figureSvg(muscle, size, { variant = 'dark' } = {}) {
   return svg;
 }
 
-/** ExCircle : badge blanc + silhouette sombre, muscle coloré (L10n.kt ExCircle). */
-export function exCircle(muscle, size) {
+/** ExCircle : badge blanc + miniature 3D animée (ou silhouette sombre fallback). */
+export function exCircle(muscle, size, exerciseName = null) {
   const c = h('div', { class: 'excircle', style: { width: size + 'px', height: size + 'px' } });
   const fig = figureSvg(muscle, Math.round(size * 0.72), { variant: 'dark' });
   c.append(fig);
+  if (exerciseName) attachThumb3D(c, exerciseName, size);
   return c;
 }
 
